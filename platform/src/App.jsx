@@ -94,12 +94,11 @@ export default function App() {
     [vault]
   );
 
-  // Auto-save every edit to browser localStorage with zero login
   useEffect(() => {
     try {
       localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
     } catch {
-      // ignore quota errors
+      // ignore
     }
   }, [vault]);
 
@@ -131,6 +130,14 @@ export default function App() {
     [passport, testPrompt]
   );
 
+  // Real deterministic audit metrics for Section 3
+  const estimatedTokens = Math.ceil(livePacket.fullPayloadSent.length / 4);
+  const bannedCount = (passport.response_contract?.banned_phrases || []).length;
+  const activeRuleCount = activeMasks.reduce(
+    (sum, [, m]) => sum + (m.rules?.length || 0),
+    0
+  );
+
   const notify = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2500);
@@ -149,7 +156,7 @@ export default function App() {
         ? await smartExtractWithKey(brainDump, apiKeyConfig)
         : extractPassportFromDump(brainDump);
       setPassport({ ...minted, id: passport.id });
-      notify(apiKeyConfig.apiKey ? 'Smart-extracted and saved locally!' : 'Built and saved locally!');
+      notify(apiKeyConfig.apiKey ? 'Smart-extracted and saved locally.' : 'Built and saved locally.');
     } finally {
       setExtracting(false);
     }
@@ -166,7 +173,7 @@ export default function App() {
         profiles: [newProfile, ...prev.profiles],
         activeId: newProfile.id,
       }));
-      notify(`Imported "${newProfile.holder?.name}" locally!`);
+      notify(`Imported "${newProfile.holder?.name}" locally.`);
     } catch (err) {
       notify(err.message || 'Could not parse that JSON file.');
     } finally {
@@ -197,11 +204,10 @@ export default function App() {
   const openQrModal = async () => {
     const hash = encodePassportToHash(passport);
     window.history.replaceState(null, '', hash);
-    const url = window.location.href;
-    const dataUrl = await QRCode.toDataURL(url, {
+    const dataUrl = await QRCode.toDataURL(window.location.href, {
       width: 240,
       margin: 2,
-      color: { dark: '#090a12', light: '#f8fafc' },
+      color: { dark: '#0b0c10', light: '#f4f4f5' },
     });
     setQrDataUrl(dataUrl);
     setShowQrModal(true);
@@ -211,7 +217,7 @@ export default function App() {
     const hash = encodePassportToHash(passport);
     window.history.replaceState(null, '', hash);
     await navigator.clipboard.writeText(window.location.href);
-    notify('Portable URL copied!');
+    notify('Portable URL copied.');
   };
 
   const toggleMask = (key) => {
@@ -240,15 +246,13 @@ export default function App() {
         <div className="topbar-inner">
           <div className="brand">
             <div className="brand-mark">
-              <PassportCrest size={23} />
+              <PassportCrest size={22} />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: '1rem', letterSpacing: '-0.01em' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.98rem', letterSpacing: '-0.01em' }}>
                 AI Passport
               </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                Universal Portable Context · Zero Login
-              </div>
+              <div className="micro-label">Portable Context · Local Browser Vault</div>
             </div>
           </div>
 
@@ -258,29 +262,26 @@ export default function App() {
                 <CheckCircle2 size={13} /> {toast}
               </span>
             )}
-            <span className="badge badge-emerald" title="Auto-saved in this browser with no login">
-              Saved Locally · Auto-Restores
-            </span>
+            <span className="badge badge-emerald">Auto-Saved · No Login</span>
             <button type="button" className="btn btn-sm" onClick={() => setShowKeyModal(true)}>
-              <KeyRound size={13} color={apiKeyConfig.apiKey ? '#10b981' : '#8b95b3'} />
-              {apiKeyConfig.apiKey ? 'Smart Key On' : 'Optional AI Key'}
+              <KeyRound size={13} color={apiKeyConfig.apiKey ? '#10b981' : '#8b93a7'} />
+              {apiKeyConfig.apiKey ? 'Smart Key On' : 'Optional Key'}
             </button>
             <button type="button" className="btn btn-sm" onClick={openQrModal}>
-              <QrCode size={14} /> Phone QR
+              <QrCode size={13} /> Phone QR
             </button>
             <button type="button" className="btn btn-gold btn-sm" onClick={copyBookmarkLink}>
-              <Link2 size={14} /> Portable URL
+              <Link2 size={13} /> Portable URL
             </button>
           </div>
         </div>
       </header>
 
       <main className="container">
-        {/* Local Saved Profiles Bar (No Login Required) */}
         <div className="vault-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-dim)' }}>
-              Saved Browser Profiles:
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span className="micro-label" style={{ marginRight: '0.25rem' }}>
+              Saved Profiles:
             </span>
             {vault.profiles.map((p) => (
               <button
@@ -301,11 +302,7 @@ export default function App() {
               style={{ display: 'none' }}
               onChange={handleImportFile}
             />
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => fileInputRef.current?.click()}
-            >
+            <button type="button" className="btn btn-sm" onClick={() => fileInputRef.current?.click()}>
               <Upload size={13} /> Import ChatGPT Export
             </button>
             <button type="button" className="btn btn-sm" onClick={createNewProfile}>
@@ -322,14 +319,14 @@ export default function App() {
         <section className="hero">
           <div className="hero-left">
             <div>
-              <span className="badge badge-gold">ZERO ACCOUNT · CHROME EXTENSION + WEB STUDIO</span>
+              <span className="badge badge-gold">ZERO ACCOUNT · WORKS IN ANY AI</span>
               <h1>
                 Stop explaining yourself from scratch to <em>every new AI</em>.
               </h1>
-              <p className="card-sub" style={{ fontSize: '0.96rem' }}>
-                Paste 2–3 quick lines, import your ChatGPT export, or pick a starter. Your details
-                save automatically in this browser—no login—and drop into ChatGPT, Claude, Gemini,
-                OpenClaw, or Cursor in seconds.
+              <p className="card-sub" style={{ fontSize: '0.94rem' }}>
+                Paste 2–3 lines, import your ChatGPT export, or pick a starter. Your details save
+                automatically in this browser and drop into ChatGPT, Claude, Gemini, OpenClaw, or
+                Cursor in seconds.
               </p>
             </div>
 
@@ -359,7 +356,7 @@ export default function App() {
                   onClick={handleMintFromDump}
                   disabled={extracting}
                 >
-                  <Sparkles size={15} /> {extracting ? 'Extracting...' : 'Build My Passport'}
+                  <Sparkles size={14} /> {extracting ? 'Extracting...' : 'Build My Passport'}
                 </button>
                 {PRESET_PASSPORTS.map((p) => (
                   <button
@@ -378,39 +375,31 @@ export default function App() {
             </div>
           </div>
 
-          {/* Live Diplomatic Smart-Card */}
           <div className="passport-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span className="badge badge-gold">AI PASSPORT · v1.0</span>
               <span style={{ color: 'var(--gold)' }}>
-                <PassportCrest size={28} />
+                <PassportCrest size={26} />
               </span>
             </div>
 
             <div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2.1rem', lineHeight: 1.08 }}>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2.05rem', lineHeight: 1.08 }}>
                 {passport.holder?.name}
               </div>
-              <div style={{ color: 'var(--text-dim)', fontSize: '0.93rem', marginTop: '0.22rem' }}>
+              <div style={{ color: 'var(--text-dim)', fontSize: '0.91rem', marginTop: '0.2rem' }}>
                 {passport.holder?.role}
               </div>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+              <div style={{ fontSize: '0.81rem', color: 'var(--text-muted)', marginTop: '0.45rem' }}>
                 Style: “{passport.holder?.communication_style}”
               </div>
             </div>
 
             <div>
-              <div
-                style={{
-                  fontSize: '0.72rem',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text-muted)',
-                  marginBottom: '0.45rem',
-                }}
-              >
-                SHARED ({activeMasks.length}) · KEPT PRIVATE ({hiddenMasks.length})
+              <div className="micro-label" style={{ marginBottom: '0.45rem' }}>
+                Shared ({activeMasks.length}) · Kept Private ({hiddenMasks.length})
               </div>
-              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+              <div style={{ display: 'flex', gap: '0.38rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
                 {activeMasks.map(([k]) => (
                   <span key={k} className="badge badge-emerald">
                     <Unlock size={11} /> {MASK_LABELS[k]?.label || k}
@@ -425,10 +414,10 @@ export default function App() {
 
               <div
                 style={{
-                  background: 'rgba(7, 8, 17, 0.58)',
+                  background: 'rgba(11, 12, 16, 0.72)',
                   border: '1px solid var(--border)',
-                  borderRadius: '11px',
-                  padding: '0.65rem 0.85rem',
+                  borderRadius: '9px',
+                  padding: '0.6rem 0.8rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -437,7 +426,7 @@ export default function App() {
                 }}
               >
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>
-                  Drag to Bookmarks Bar to inject into any AI chat:
+                  Drag to Bookmarks Bar to inject into any chat:
                 </span>
                 <a
                   href={bookmarkletHref}
@@ -455,8 +444,8 @@ export default function App() {
           </div>
         </section>
 
+        {/* Row 1: Matched-Height 2-Column Bento (Section 1 + Section 2) */}
         <div className="grid-main">
-          {/* Left Column: Identity + Privacy Masks */}
           <div className="card">
             <div className="card-head">
               <div className="card-title-row">
@@ -472,9 +461,9 @@ export default function App() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '0.85rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem', marginBottom: '0.8rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                   Name / Handle
                 </label>
                 <input
@@ -486,7 +475,7 @@ export default function App() {
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                   What You Do
                 </label>
                 <input
@@ -499,8 +488,8 @@ export default function App() {
               </div>
             </div>
 
-            <div style={{ marginBottom: '1.1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                 How Should AI Talk To You?
               </label>
               <input
@@ -515,87 +504,88 @@ export default function App() {
               />
             </div>
 
-            {Object.entries(passport.masks || {}).map(([key, mask]) => {
-              const meta = MASK_LABELS[key] || { label: key, emoji: '' };
-              return (
-                <div key={key} className={`mask-card ${mask.enabled ? 'active' : ''}`}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <strong style={{ fontSize: '0.9rem' }}>
-                      {meta.emoji} {meta.label}
-                    </strong>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      style={
-                        mask.enabled
-                          ? { borderColor: 'var(--emerald)', color: 'var(--emerald)' }
-                          : { borderColor: 'var(--rose)', color: 'var(--rose)' }
-                      }
-                      onClick={() => toggleMask(key)}
-                    >
-                      {mask.enabled ? (
-                        <>
-                          <Unlock size={12} /> Shared
-                        </>
-                      ) : (
-                        <>
-                          <Lock size={12} /> Hidden
-                        </>
-                      )}
-                    </button>
+            <div style={{ marginTop: 'auto' }}>
+              {Object.entries(passport.masks || {}).map(([key, mask]) => {
+                const meta = MASK_LABELS[key] || { label: key, emoji: '' };
+                return (
+                  <div key={key} className={`mask-card ${mask.enabled ? 'active' : ''}`}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                      <strong style={{ fontSize: '0.88rem' }}>
+                        {meta.emoji} {meta.label}
+                      </strong>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        style={
+                          mask.enabled
+                            ? { borderColor: 'var(--emerald)', color: 'var(--emerald)' }
+                            : { borderColor: 'var(--rose)', color: 'var(--rose)' }
+                        }
+                        onClick={() => toggleMask(key)}
+                      >
+                        {mask.enabled ? (
+                          <>
+                            <Unlock size={12} /> Shared
+                          </>
+                        ) : (
+                          <>
+                            <Lock size={12} /> Hidden
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={mask.summary || ''}
+                      onChange={(e) => updateMaskSummary(key, e.target.value)}
+                    />
                   </div>
-                  <textarea
-                    rows={2}
-                    value={mask.summary || ''}
-                    onChange={(e) => updateMaskSummary(key, e.target.value)}
-                  />
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right Column: Instant Universal Export + Live Packet Check */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div className="card">
-              <div className="card-head">
-                <div className="card-title-row">
-                  <div className="icon-chip">
-                    <ExportDockIcon size={17} />
-                  </div>
-                  <div>
-                    <h2 className="card-title">2. Drop Into Any AI Tool</h2>
-                    <p className="card-sub">
-                      Only your green Shared sections are included below.
-                    </p>
-                  </div>
+          <div className="card">
+            <div className="card-head">
+              <div className="card-title-row">
+                <div className="icon-chip">
+                  <ExportDockIcon size={17} />
+                </div>
+                <div>
+                  <h2 className="card-title">2. Drop Into Any AI Tool</h2>
+                  <p className="card-sub">
+                    Only your green Shared sections are included below.
+                  </p>
                 </div>
               </div>
+            </div>
 
-              <div className="tab-row">
-                {[
-                  ['chatgpt', 'ChatGPT'],
-                  ['claude', 'Claude'],
-                  ['gemini', 'Gemini'],
-                  ['openclaw', 'OpenClaw / Skill'],
-                  ['agents', 'Cursor / AGENTS.md'],
-                  ['json', '.passport.json'],
-                ].map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`tab-btn ${exportTab === id ? 'active' : ''}`}
-                    onClick={() => setExportTab(id)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+            <div className="tab-row">
+              {[
+                ['chatgpt', 'ChatGPT'],
+                ['claude', 'Claude'],
+                ['gemini', 'Gemini'],
+                ['openclaw', 'OpenClaw / Skill'],
+                ['agents', 'Cursor / AGENTS.md'],
+                ['json', '.passport.json'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`tab-btn ${exportTab === id ? 'active' : ''}`}
+                  onClick={() => setExportTab(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               {exportTab === 'chatgpt' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', flex: 1 }}>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
+                      <span style={{ fontSize: '0.79rem', color: 'var(--text-dim)' }}>
                         Settings → Personalization → Box 1
                       </span>
                       <button
@@ -606,12 +596,12 @@ export default function App() {
                         <Copy size={13} /> Copy Box 1
                       </button>
                     </div>
-                    <pre className="code-box">{chatGptBoxes.box1}</pre>
+                    <pre className="code-box" style={{ maxHeight: '165px' }}>{chatGptBoxes.box1}</pre>
                   </div>
 
-                  <div>
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
+                      <span style={{ fontSize: '0.79rem', color: 'var(--text-dim)' }}>
                         Settings → Personalization → Box 2
                       </span>
                       <button
@@ -622,13 +612,13 @@ export default function App() {
                         <Copy size={13} /> Copy Box 2
                       </button>
                     </div>
-                    <pre className="code-box">{chatGptBoxes.box2}</pre>
+                    <pre className="code-box" style={{ flex: 1, maxHeight: '280px' }}>{chatGptBoxes.box2}</pre>
                   </div>
                 </div>
               )}
 
               {(exportTab === 'claude' || exportTab === 'gemini') && (
-                <div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
                     <button
                       type="button"
@@ -646,7 +636,7 @@ export default function App() {
                       <Copy size={13} /> Copy for {exportTab === 'claude' ? 'Claude' : 'Gemini'}
                     </button>
                   </div>
-                  <pre className="code-box">
+                  <pre className="code-box" style={{ flex: 1, maxHeight: '460px' }}>
                     {exportUniversalPrefix(
                       passport,
                       exportTab === 'claude' ? 'Claude' : 'Gemini'
@@ -656,7 +646,7 @@ export default function App() {
               )}
 
               {(exportTab === 'openclaw' || exportTab === 'agents' || exportTab === 'json') && (
-                <div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
                     <button
                       type="button"
@@ -697,7 +687,7 @@ export default function App() {
                       <Download size={13} /> Download
                     </button>
                   </div>
-                  <pre className="code-box">
+                  <pre className="code-box" style={{ flex: 1, maxHeight: '460px' }}>
                     {exportTab === 'json'
                       ? exportMaskedJson(passport)
                       : exportAgentFile(
@@ -708,66 +698,107 @@ export default function App() {
                 </div>
               )}
             </div>
+          </div>
+        </div>
 
-            {/* Real Interactive Packet & Privacy Inspector */}
-            <div className="card">
-              <div className="card-head">
-                <div className="card-title-row">
-                  <div className="icon-chip">
-                    <PacketScanIcon size={17} />
-                  </div>
-                  <div>
-                    <h3 className="card-title">3. Test What Actually Gets Sent</h3>
-                    <p className="card-sub">
-                      Pick a real task or type your own to inspect your filtered prompt.
-                    </p>
-                  </div>
+        {/* Row 2: Full-Width Section 3 (Zero Empty Space) */}
+        <section className="full-split-card">
+          <div className="card-head">
+            <div className="card-title-row">
+              <div className="icon-chip">
+                <PacketScanIcon size={17} />
+              </div>
+              <div>
+                <h2 className="card-title">3. Test What Actually Gets Sent</h2>
+                <p className="card-sub">
+                  Pick a task or type your own to audit token size, active rules, and what stays hidden.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => copyText(livePacket.fullPayloadSent, 'Filtered prompt')}
+            >
+              <Copy size={13} /> Copy Filtered Prompt
+            </button>
+          </div>
+
+          <div className="split-inner">
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <div className="micro-label" style={{ marginBottom: '0.45rem' }}>
+                  Test Prompt
                 </div>
-                <span className="badge badge-emerald">{livePacket.blockedLabels.length} Hidden</span>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
+                  {SAMPLE_TASKS.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => setTestPrompt(t.prompt)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={3}
+                  value={testPrompt}
+                  onChange={(e) => setTestPrompt(e.target.value)}
+                />
               </div>
 
-              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
-                {SAMPLE_TASKS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => setTestPrompt(t.prompt)}
+              <div>
+                <div className="metrics-row">
+                  <div className="metric-tile">
+                    <div className="micro-label">Est. Tokens</div>
+                    <div className="metric-val">~{estimatedTokens}</div>
+                  </div>
+                  <div className="metric-tile">
+                    <div className="micro-label">Rules Injected</div>
+                    <div className="metric-val">{activeRuleCount}</div>
+                  </div>
+                  <div className="metric-tile">
+                    <div className="micro-label">Clichés Blocked</div>
+                    <div className="metric-val">{bannedCount}</div>
+                  </div>
+                </div>
+
+                {livePacket.blockedLabels.length > 0 ? (
+                  <div
+                    className="badge badge-rose"
+                    style={{ width: '100%', justifyContent: 'flex-start', padding: '0.5rem 0.75rem' }}
                   >
-                    {t.label}
-                  </button>
-                ))}
+                    <Lock size={12} /> Stripped from this prompt: {livePacket.blockedLabels.join(', ')}
+                  </div>
+                ) : (
+                  <div
+                    className="badge badge-emerald"
+                    style={{ width: '100%', justifyContent: 'flex-start', padding: '0.5rem 0.75rem' }}
+                  >
+                    <Unlock size={12} /> All 4 masks currently included
+                  </div>
+                )}
               </div>
+            </div>
 
-              <input
-                type="text"
-                value={testPrompt}
-                onChange={(e) => setTestPrompt(e.target.value)}
-                style={{ marginBottom: '0.75rem' }}
-              />
-
-              {livePacket.blockedLabels.length > 0 && (
-                <div
-                  className="badge badge-rose"
-                  style={{ marginBottom: '0.65rem', borderRadius: '8px', padding: '0.4rem 0.7rem' }}
-                >
-                  Blocked from leaving: {livePacket.blockedLabels.join(', ')}
-                </div>
-              )}
-
-              <pre className="code-box" style={{ maxHeight: '200px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div className="micro-label" style={{ marginBottom: '0.45rem' }}>
+                Exact Filtered Outbound Payload
+              </div>
+              <pre className="code-box" style={{ flex: 1, minHeight: '220px', maxHeight: '280px' }}>
                 {livePacket.fullPayloadSent}
               </pre>
             </div>
           </div>
-        </div>
+        </section>
       </main>
 
       <footer className="footer">
         AI Passport · Open `.passport` v1.0 · Saved locally in your browser with zero login.
       </footer>
 
-      {/* Phone QR Modal */}
       {showQrModal && (
         <div className="modal-backdrop" onClick={() => setShowQrModal(false)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ textAlign: 'center' }}>
@@ -784,7 +815,7 @@ export default function App() {
               <img
                 src={qrDataUrl}
                 alt="AI Passport QR Code"
-                style={{ borderRadius: '14px', border: '1px solid var(--border-gold)', marginBottom: '1rem' }}
+                style={{ borderRadius: '10px', border: '1px solid var(--border-gold)', marginBottom: '1rem' }}
               />
             )}
             <button type="button" className="btn btn-gold" style={{ width: '100%' }} onClick={copyBookmarkLink}>
@@ -794,7 +825,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Optional BYOK Smart Key Modal */}
       {showKeyModal && (
         <div className="modal-backdrop" onClick={() => setShowKeyModal(false)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
