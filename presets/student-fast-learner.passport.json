@@ -1,0 +1,42 @@
+{
+  "$schema": "https://aipassport.org/schemas/passport-v1.json",
+  "version": "1.0.0",
+  "id": "student-fast-learner",
+  "emoji": "🎓",
+  "holder": {
+    "name": "Fast Learner",
+    "role": "Student & Self-Taught Builder",
+    "location_timezone": "Local",
+    "communication_style": "Plain English analogies first, then quiz me with 1 question to check if I actually got it."
+  },
+  "response_contract": {
+    "max_verbosity": "balanced",
+    "ask_before_guessing": true,
+    "banned_phrases": ["obviously", "simply put", "trivial"]
+  },
+  "masks": {
+    "work": {
+      "enabled": true,
+      "summary": "Learning by building real projects instead of memorizing definitions.",
+      "rules": [
+        "Explain jargon in 1 plain sentence whenever introducing a new term",
+        "Never do my thinking for me—guide with hints when I ask to learn"
+      ]
+    },
+    "creator": {
+      "enabled": true,
+      "summary": "Clear study notes and visual summaries.",
+      "rules": ["Use tables and cause-effect examples"]
+    },
+    "finance": {
+      "enabled": false,
+      "summary": "Student budget ($0 free-tier tools only).",
+      "rules": ["Only recommend free or open-source software"]
+    },
+    "health": {
+      "enabled": false,
+      "summary": "Exam-season sleep & focus protection.",
+      "rules": ["Favor 45-minute focused study blocks"]
+    }
+  }
+}
