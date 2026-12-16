@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI Passport</title>
+    <style>
+      body {
+        width: 340px;
+        margin: 0;
+        padding: 14px;
+        background: #0b0d17;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 4px;
+        color: #eab308;
+      }
+      p {
+        margin: 0 0 10px;
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        height: 110px;
+        background: #131627;
+        color: #f8fafc;
+        border: 1px solid rgba(129, 140, 248, 0.25);
+        border-radius: 8px;
+        padding: 8px;
+        font-family: monospace;
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+      button {
+        width: 100%;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        background: #eab308;
+        color: #090a12;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .status {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #10b981;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>AI Passport Injector</h1>
+    <p>Paste your Passport text (or #p= link / .passport.json) from the web studio. It stays locally in your browser.</p>
+    <textarea id="ctx" placeholder="Paste your AI Passport context here..."></textarea>
+    <button id="saveBtn">Save Local Passport</button>
+    <div id="status" class="status"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

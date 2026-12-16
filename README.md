@@ -1,48 +1,80 @@
+<div align="center">
+
 # 🛂 AI Passport
 
-**Stop explaining who you are every time you open a new AI.**
+### *Stop explaining yourself from scratch to every new AI.*
 
-👉 **Try It Live (No Install):** https://rc710056.github.io/ai-passport/
+[**🚀 Try It Live (Zero Install)**](https://rc710056.github.io/ai-passport/) · [**🧩 Chrome Extension**](#-1-click-chrome--edge-extension) · [**📱 Phone QR & Portable URL**](#-ways-to-use-it-in-3-seconds) · [**⚡ CLI Sync**](#-1-command-sync-for-coding-agents)
 
-Write 2–3 lines about how you work, toggle which parts of your life stay private, and carry your context into **ChatGPT, Claude, Gemini, OpenClaw, Cursor, or Claude Code** in a few seconds.
+[![Live App](https://img.shields.io/badge/Live%20Studio-Open%20Now-eab308?style=for-the-badge)](https://rc710056.github.io/ai-passport/)
+[![Zero Login](https://img.shields.io/badge/Privacy-Zero%20Login%20%7C%20Local%20Vault-10b981?style=for-the-badge)](#-auto-saved-locally-without-login)
+[![Open Spec](https://img.shields.io/badge/Standard-.passport%20v1.0-818cf8?style=for-the-badge)](./SPECIFICATION.md)
 
----
+<br />
 
-## 👀 How It Looks
+![AI Passport Walkthrough](./assets/ai-passport-demo.gif)
 
-![AI Passport Studio](./assets/studio-top.png)
-
-![AI Passport Exports & Live Filter](./assets/studio-exports.png)
-
----
-
-## ⚡ 3 Ways People Actually Use It
-
-1. **1-Click Browser Bookmarklet (Fastest):**  
-   Drag the **Inject AI Passport** button from the studio to your bookmarks bar. Whenever you’re inside ChatGPT, Claude, or Gemini, click it once—it drops your active context right into the chat box (or copies it cleanly).
-2. **Shareable `#p=` Bookmark Link:**  
-   Click **Copy Portable URL**. Your Passport is encoded straight into the link itself—no account, no login, no server storing your personal info. Open that link on your phone or work laptop anytime.
-3. **1-Command Sync for Coding Agents (`bin/sync-passport.mjs`):**  
-   Download `my.passport.json` and run one command in any project folder to generate `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` at once:
-   ```bash
-   node bin/sync-passport.mjs my.passport.json ./your-project
-   ```
+</div>
 
 ---
 
-## 🛡️ Privacy Masks (Share Work, Hide Personal)
+## 💡 Why This Exists
 
-You don’t want a work coding tool reading your health notes or personal budget.  
-Flip **Work**, **Writing**, **Money**, or **Health** on or off in one click—everything marked **Hidden** is stripped out before you copy or export.
+Every time you try a new AI tool—ChatGPT, Claude, Gemini, Perplexity, Cursor, or OpenClaw—you have to re-explain who you are, how you like answers formatted, and what not to do.
+
+**AI Passport fixes that once:**
+1. Paste 2–3 quick lines (or **drop your ChatGPT `conversations.json` export**).
+2. Turn private sections (**Money**, **Health**) **Hidden** so work tools never see them.
+3. Drop your Passport into **any AI chat or coding agent** in 3 seconds.
 
 ---
 
-## 📂 What’s Inside
+## 🔒 Auto-Saved Locally Without Login
 
-* **`/platform`** — The web studio (runs locally or on any static host, zero backend).
-* **`/bin/sync-passport.mjs`** — Zero-dependency CLI to write `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` from one `.passport.json`.
-* **`/presets`** — Ready-to-use starters (*Solo Founder, Developer, Student, Freelancer*).
-* **`SPECIFICATION.md`** — Simple `.passport` v1.0 JSON format.
+Your Passports save **automatically in your browser (`localStorage`)**—close the tab, come back next week, and your saved profiles are still waiting for you. Create multiple profiles (Work, Personal, Client Pitch) with zero accounts or cloud tracking.
+
+---
+
+## ⚡ Ways to Use It in 3 Seconds
+
+| Method | Best For | How It Works |
+| :--- | :--- | :--- |
+| **[Live Web Studio](https://rc710056.github.io/ai-passport/)** | Everyone | Copy tailored blocks for ChatGPT (Box 1 & 2), Claude, Gemini, OpenClaw, or Cursor |
+| **🧩 [Chrome / Edge Extension](./chrome-extension)** | Daily browser chat users | Adds a floating **`Inject Passport`** button inside ChatGPT, Claude, Gemini & Perplexity |
+| **🔖 1-Click Bookmarklet** | Zero-install injection | Drag **Inject AI Passport** to your bookmarks bar; click inside any AI chat |
+| **📱 Phone QR & `#p=` URL** | Switching laptop → phone | Scan the QR code or bookmark the `#p=` URL (your data lives inside the link itself) |
+| **💻 `bin/sync-passport.mjs`** | Cursor / Claude Code / OpenClaw | Writes `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` into any repo in 1 command |
+
+---
+
+## 🧩 1-Click Chrome / Edge Extension
+
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the [`chrome-extension/`](./chrome-extension) folder.
+4. Click the extension icon, paste your Passport text (or `#p=` URL), and hit **Save**. You’ll now see an **`Inject Passport`** button inside ChatGPT, Claude, Gemini, and Perplexity.
+
+---
+
+## 💻 1-Command Sync for Coding Agents
+
+Download `my.passport.json` from the studio, then run:
+
+```bash
+node bin/sync-passport.mjs my.passport.json ./your-project
+```
+
+It automatically writes `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` with only your **Shared** sections.
+
+---
+
+## 📸 Screenshots
+
+| Studio & Saved Profiles | Live Exports & Privacy Filter |
+| :---: | :---: |
+| ![AI Passport Studio Top](./assets/studio-top.png) | ![AI Passport Exports & Tester](./assets/studio-exports.png) |
+
+---
 
 ## Run Locally
 

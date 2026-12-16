@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "AI Passport — 1-Click Context Injector",
+  "version": "1.0.0",
+  "description": "Inject your active AI Passport masks into ChatGPT, Claude, Gemini, and Perplexity in 1 click—zero login, local-only.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Passport"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
