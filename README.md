@@ -2,6 +2,8 @@
 
 **Stop explaining who you are every time you open a new AI.**
 
+👉 **Try It Live (No Install):** https://rc710056.github.io/ai-passport/
+
 Write 2–3 lines about how you work, toggle which parts of your life stay private, and carry your context into **ChatGPT, Claude, Gemini, OpenClaw, Cursor, or Claude Code** in a few seconds.
 
 ---
