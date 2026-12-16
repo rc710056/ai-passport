@@ -1,64 +1,48 @@
-<div align="center">
-
 # 🛂 AI Passport
 
-### *Carry Your Identity, Voice & Boundaries Across Every AI Tool in 3 Seconds — Zero Setup, Zero Lock-In*
+**Stop explaining who you are every time you open a new AI.**
 
-[![Open Standard](https://img.shields.io/badge/Standard-.passport%20v1.0-eab308?style=for-the-badge)](./SPECIFICATION.md)
-[![Works Everywhere](https://img.shields.io/badge/Works%20In-ChatGPT%20%7C%20Claude%20%7C%20Gemini%20%7C%20OpenClaw%20%7C%20Cursor-818cf8?style=for-the-badge)](#-works-everywhere-in-3-seconds)
-[![Privacy Masks](https://img.shields.io/badge/Privacy-Compartmentalized%20Masks-10b981?style=for-the-badge)](#-why-masks-matter)
-
-**Stop re-explaining who you are every time you open a new AI.**  
-**Paste one messy paragraph → Toggle what each AI is allowed to see → Copy into any chat or agentic tool in seconds.**
-
-[Read `.passport` Spec](./SPECIFICATION.md) · [Browse Role Presets](./presets) · [Launch Passport Studio](./platform)
-
-</div>
+Write 2–3 lines about how you work, toggle which parts of your life stay private, and carry your context into **ChatGPT, Claude, Gemini, OpenClaw, Cursor, or Claude Code** in a few seconds.
 
 ---
 
-## ⚡ Works Everywhere in 3 Seconds
+## 👀 How It Looks
 
-| Where You're Going | What AI Passport Generates For You (1-Click) | Setup Time |
-| :--- | :--- | :--- |
-| **ChatGPT** | Exact split *Custom Instructions* ("What should ChatGPT know?" + "How should it respond?") | ~5 sec |
-| **Claude** | Clean *Profile Preferences* / Project Context | ~5 sec |
-| **Gemini** | Ready-to-save *Saved Info* / *Gem Instructions* | ~5 sec |
-| **OpenClaw / Agents** | Plug-and-play `SKILL.md` + `.passport.json` | ~3 sec |
-| **Cursor / Claude Code** | Clean `AGENTS.md` / `CLAUDE.md` / `.cursorrules` | ~3 sec |
-| **Any Phone / Browser** | **Zero-Server Bookmark Link (`#p=...`)** storing your Passport right in your URL | Instant |
+![AI Passport Studio](./assets/studio-top.png)
+
+![AI Passport Exports & Live Filter](./assets/studio-exports.png)
 
 ---
 
-## 🛡️ Why "Masks" Matter (Zero-Leak Compartmentalization)
+## ⚡ 3 Ways People Actually Use It
 
-Most people never build a portable AI profile for two reasons:
-1. **Onboarding Exhaustion:** Nobody wants to fill out a 40-field questionnaire. *(Our Reverse-Extractor builds your Passport from 3 messy sentences.)*
-2. **Context Leakage:** You want your AI to know your coding/work tone **without** leaking your private salary, medical notes, or family details into a work prompt.
-
-**AI Passport solves this with 4 Toggleable Masks:**
-
-```mermaid
-flowchart LR
-    A[3-Sentence Brain Dump or Role Preset] --> B[AI Passport Vault]
-    B --> C{Toggle Active Masks}
-    C -->|Work ON, Health OFF| D[Safe Work Export: ChatGPT / Cursor / Claude]
-    C -->|Creator ON| E[Voice Export: Zero-Cliché Writing Rules]
-    C -->|All Masks| F[Private Local Agent: OpenClaw / Offline]
-    B --> G[Shareable #p= Bookmark URL]
-```
+1. **1-Click Browser Bookmarklet (Fastest):**  
+   Drag the **Inject AI Passport** button from the studio to your bookmarks bar. Whenever you’re inside ChatGPT, Claude, or Gemini, click it once—it drops your active context right into the chat box (or copies it cleanly).
+2. **Shareable `#p=` Bookmark Link:**  
+   Click **Copy Portable URL**. Your Passport is encoded straight into the link itself—no account, no login, no server storing your personal info. Open that link on your phone or work laptop anytime.
+3. **1-Command Sync for Coding Agents (`bin/sync-passport.mjs`):**  
+   Download `my.passport.json` and run one command in any project folder to generate `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` at once:
+   ```bash
+   node bin/sync-passport.mjs my.passport.json ./your-project
+   ```
 
 ---
 
-## 📦 What Ships in This Repository
+## 🛡️ Privacy Masks (Share Work, Hide Personal)
 
-* **[`SPECIFICATION.md`](./SPECIFICATION.md)** — Open `.passport` v1.0 JSON schema with compartmentalized `masks` and strict `anti_patterns`.
-* **[`/presets`](./presets)** — 4 instant starter Passports (*Solo Founder, Developer Architect, Fast Learner/Student, Freelance Creator*).
-* **[`/platform`](./platform)** — **AI Passport Studio** — zero-backend interactive web app with 10-second Reverse-Extractor, live holographic Passport Card, Mask toggles, Before/After simulator, and 1-click exports for every AI tool.
+You don’t want a work coding tool reading your health notes or personal budget.  
+Flip **Work**, **Writing**, **Money**, or **Health** on or off in one click—everything marked **Hidden** is stripped out before you copy or export.
 
 ---
 
-## 🚀 Run Locally
+## 📂 What’s Inside
+
+* **`/platform`** — The web studio (runs locally or on any static host, zero backend).
+* **`/bin/sync-passport.mjs`** — Zero-dependency CLI to write `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` from one `.passport.json`.
+* **`/presets`** — Ready-to-use starters (*Solo Founder, Developer, Student, Freelancer*).
+* **`SPECIFICATION.md`** — Simple `.passport` v1.0 JSON format.
+
+## Run Locally
 
 ```bash
 cd platform

@@ -8,12 +8,15 @@ import {
   Lock,
   Unlock,
   CheckCircle2,
-  Bot,
-  UserCheck,
+  Bookmark,
+  Play,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   MASK_LABELS,
   PRESET_PASSPORTS,
+  SAMPLE_TASKS,
+  buildBookmarkletCode,
   decodePassportFromHash,
   downloadText,
   encodePassportToHash,
@@ -24,6 +27,7 @@ import {
   extractPassportFromDump,
   getActiveMaskEntries,
   getHiddenMaskEntries,
+  simulatePassportPacket,
 } from './utils/passportEngine';
 
 export default function App() {
@@ -33,6 +37,7 @@ export default function App() {
   });
   const [brainDump, setBrainDump] = useState('');
   const [exportTab, setExportTab] = useState('chatgpt');
+  const [testPrompt, setTestPrompt] = useState(SAMPLE_TASKS[0].prompt);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -46,21 +51,26 @@ export default function App() {
   const activeMasks = useMemo(() => getActiveMaskEntries(passport), [passport]);
   const hiddenMasks = useMemo(() => getHiddenMaskEntries(passport), [passport]);
   const chatGptBoxes = useMemo(() => exportForChatGPT(passport), [passport]);
+  const bookmarkletHref = useMemo(() => buildBookmarkletCode(passport), [passport]);
+  const livePacket = useMemo(
+    () => simulatePassportPacket(passport, testPrompt),
+    [passport, testPrompt]
+  );
 
   const notify = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 2200);
+    setTimeout(() => setToast(''), 2400);
   };
 
   const copyText = async (text, label) => {
     await navigator.clipboard.writeText(text);
-    notify(`${label} copied! Paste directly into your AI.`);
+    notify(`${label} copied! Paste straight into your AI.`);
   };
 
   const handleMintFromDump = () => {
     if (!brainDump.trim()) return;
     setPassport(extractPassportFromDump(brainDump));
-    notify('Minted your AI Passport in 1 second!');
+    notify('Done! Your Passport is ready.');
   };
 
   const toggleMask = (key) => {
@@ -87,7 +97,7 @@ export default function App() {
     const hash = encodePassportToHash(passport);
     window.history.replaceState(null, '', hash);
     await navigator.clipboard.writeText(window.location.href);
-    notify('Portable Passport URL copied! Bookmark it to access from anywhere.');
+    notify('Saved! Bookmark this URL to open your Passport on any device.');
   };
 
   return (
@@ -101,7 +111,7 @@ export default function App() {
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>AI Passport</div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                .passport v1.0 · Carry Your Context Across Every AI in 3 Seconds
+                Carry your context into any AI chat or coding agent in seconds
               </div>
             </div>
           </div>
@@ -113,7 +123,7 @@ export default function App() {
               </span>
             )}
             <button type="button" className="btn btn-gold btn-sm" onClick={copyBookmarkLink}>
-              <Link2 size={14} /> Copy Portable URL Link
+              <Link2 size={14} /> Copy Portable URL
             </button>
           </div>
         </div>
@@ -122,28 +132,29 @@ export default function App() {
       <main className="container">
         <section className="hero">
           <div className="hero-left">
-            <span className="badge badge-gold">ZERO SETUP · WORKS WITH EVERY AI &amp; AGENT</span>
+            <span className="badge badge-gold">NO ACCOUNT · WORKS EVERYWHERE</span>
             <h1>
-              Stop re-explaining yourself to <em>every new AI</em>.
+              Stop explaining yourself from scratch to <em>every new AI</em>.
             </h1>
             <p className="card-sub" style={{ fontSize: '0.96rem', marginBottom: '1.1rem' }}>
-              Paste 3 messy sentences—or pick a starter role—toggle what each AI is allowed to
-              see, and copy into ChatGPT, Claude, Gemini, OpenClaw, or Cursor in seconds.
+              Write 2–3 quick lines about who you are (or pick a starter below), hide the parts
+              you want kept private, and drop your Passport into ChatGPT, Claude, Gemini,
+              OpenClaw, or Cursor in seconds.
             </p>
 
             <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--gold)', fontWeight: 600, marginBottom: '0.4rem' }}>
-              ⚡ 10-Second Reverse-Extractor (Paste bio or old ChatGPT memory):
+              Quick Start — paste a few lines about yourself (or old ChatGPT memory):
             </label>
             <textarea
               rows={2}
-              placeholder='e.g., "I am Rahul, building solo SaaS apps with $0 budget. Be blunt, skip fluff, never guess missing numbers, and help me write human landing pages."'
+              placeholder='Example: "I am Rahul, building small web apps on a $0 budget. Keep answers short, skip the hype, and tell me if I am missing something obvious."'
               value={brainDump}
               onChange={(e) => setBrainDump(e.target.value)}
               style={{ marginBottom: '0.6rem' }}
             />
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-gold" onClick={handleMintFromDump}>
-                <Sparkles size={15} /> Mint Passport From Text
+                <Sparkles size={15} /> Build My Passport
               </button>
               {PRESET_PASSPORTS.map((p) => (
                 <button
@@ -152,7 +163,7 @@ export default function App() {
                   className="btn btn-sm"
                   onClick={() => {
                     setPassport(JSON.parse(JSON.stringify(p)));
-                    notify(`Loaded "${p.holder.name}" starter!`);
+                    notify(`Loaded "${p.holder.name}" preset.`);
                   }}
                 >
                   {p.emoji} {p.holder.name}
@@ -161,10 +172,10 @@ export default function App() {
             </div>
           </div>
 
-          {/* Live Diplomatic Smart-Card */}
+          {/* Live Smart-Card + 1-Click Bookmarklet */}
           <div className="passport-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="badge badge-gold">UNIVERSAL AI PASSPORT · v1.0</span>
+              <span className="badge badge-gold">MY AI PASSPORT · v1.0</span>
               <span style={{ fontSize: '1.5rem' }}>{passport.emoji || '🛂'}</span>
             </div>
 
@@ -176,15 +187,15 @@ export default function App() {
                 {passport.holder?.role}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.45rem' }}>
-                Voice: “{passport.holder?.communication_style}”
+                Style: “{passport.holder?.communication_style}”
               </div>
             </div>
 
             <div>
               <div style={{ fontSize: '0.73rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
-                ACTIVE MASKS ({activeMasks.length}) · HIDDEN ({hiddenMasks.length})
+                SHARED ({activeMasks.length}) · KEPT PRIVATE ({hiddenMasks.length})
               </div>
-              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
                 {activeMasks.map(([k]) => (
                   <span key={k} className="badge badge-emerald">
                     <Unlock size={11} /> {MASK_LABELS[k]?.label || k}
@@ -196,18 +207,47 @@ export default function App() {
                   </span>
                 ))}
               </div>
+
+              <div
+                style={{
+                  background: 'rgba(7, 8, 17, 0.55)',
+                  border: '1px solid var(--border)',
+                  borderRadius: '10px',
+                  padding: '0.65rem 0.8rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.6rem',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>
+                  Drag to Bookmarks Bar to inject into any open AI chat:
+                </span>
+                <a
+                  href={bookmarkletHref}
+                  className="btn btn-gold btn-sm"
+                  style={{ textDecoration: 'none' }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    copyText(bookmarkletHref, 'Bookmarklet code');
+                  }}
+                >
+                  <Bookmark size={13} /> Inject AI Passport
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
         <div className="grid-main">
-          {/* Left Column: Identity + Compartmentalized Privacy Masks */}
+          {/* Left Column: Identity + Privacy Masks */}
           <div className="card">
             <div className="card-head">
               <div>
-                <h2 className="card-title">1. Identity &amp; Privacy Masks</h2>
+                <h2 className="card-title">1. Choose What Each AI Gets To See</h2>
                 <p className="card-sub">
-                  Toggle Masks ON/OFF so work AIs never see private health or finance details.
+                  Turn private sections off before exporting for work tools.
                 </p>
               </div>
             </div>
@@ -224,7 +264,7 @@ export default function App() {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Role</label>
+                <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>What You Do</label>
                 <input
                   type="text"
                   value={passport.holder?.role || ''}
@@ -271,11 +311,11 @@ export default function App() {
                     >
                       {mask.enabled ? (
                         <>
-                          <Unlock size={12} /> Included in Export
+                          <Unlock size={12} /> Shared
                         </>
                       ) : (
                         <>
-                          <Lock size={12} /> Shielded (Hidden)
+                          <Lock size={12} /> Hidden
                         </>
                       )}
                     </button>
@@ -290,14 +330,14 @@ export default function App() {
             })}
           </div>
 
-          {/* Right Column: Instant Universal Export + Before/After */}
+          {/* Right Column: Instant Universal Export + Live Packet Check */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div className="card">
               <div className="card-head">
                 <div>
-                  <h2 className="card-title">2. Use Anywhere in 3 Seconds</h2>
+                  <h2 className="card-title">2. Drop Into Any AI Tool</h2>
                   <p className="card-sub">
-                    Only your green active Masks are included—zero extra knowledge needed.
+                    Only your green Shared sections are included below.
                   </p>
                 </div>
               </div>
@@ -327,7 +367,7 @@ export default function App() {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                        Box 1: “What would you like ChatGPT to know about you?”
+                        Settings → Personalization → Box 1
                       </span>
                       <button
                         type="button"
@@ -343,7 +383,7 @@ export default function App() {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                        Box 2: “How would you like ChatGPT to respond?”
+                        Settings → Personalization → Box 2
                       </span>
                       <button
                         type="button"
@@ -368,9 +408,9 @@ export default function App() {
                         copyText(
                           exportUniversalPrefix(
                             passport,
-                            exportTab === 'claude' ? 'Claude Preferences' : 'Gemini Saved Info'
+                            exportTab === 'claude' ? 'Claude' : 'Gemini'
                           ),
-                          exportTab === 'claude' ? 'Claude Context' : 'Gemini Context'
+                          exportTab === 'claude' ? 'Claude context' : 'Gemini context'
                         )
                       }
                     >
@@ -380,7 +420,7 @@ export default function App() {
                   <pre className="code-box">
                     {exportUniversalPrefix(
                       passport,
-                      exportTab === 'claude' ? 'Claude Preferences' : 'Gemini Saved Info'
+                      exportTab === 'claude' ? 'Claude' : 'Gemini'
                     )}
                   </pre>
                 </div>
@@ -400,7 +440,7 @@ export default function App() {
                                 passport,
                                 exportTab === 'openclaw' ? 'SKILL.md' : 'AGENTS.md'
                               ),
-                          'Agent Context'
+                          'Agent file'
                         )
                       }
                     >
@@ -425,7 +465,7 @@ export default function App() {
                         )
                       }
                     >
-                      <Download size={13} /> Download File
+                      <Download size={13} /> Download
                     </button>
                   </div>
                   <pre className="code-box">
@@ -440,46 +480,58 @@ export default function App() {
               )}
             </div>
 
+            {/* Real Interactive Packet & Privacy Inspector */}
             <div className="card">
-              <h3 className="card-title">Before vs. After Your AI Passport</h3>
-              <div className="compare-grid">
-                <div
-                  style={{
-                    background: 'var(--rose-soft)',
-                    border: '1px solid rgba(251, 113, 133, 0.3)',
-                    borderRadius: '12px',
-                    padding: '0.9rem',
-                    fontSize: '0.83rem',
-                  }}
-                >
-                  <div style={{ fontWeight: 600, color: 'var(--rose)', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Bot size={14} /> Without Passport
-                  </div>
-                  “Certainly! In today’s fast-paced world, let’s delve into 10 enterprise strategies you can leverage to unlock scalable synergy...”
+              <div className="card-head">
+                <div>
+                  <h3 className="card-title">
+                    <Play size={16} color="#eab308" /> 3. Test What Actually Gets Sent
+                  </h3>
+                  <p className="card-sub">
+                    Pick a real task or type your own to inspect your filtered prompt before pasting.
+                  </p>
                 </div>
-
-                <div
-                  style={{
-                    background: 'var(--emerald-soft)',
-                    border: '1px solid rgba(16, 185, 129, 0.35)',
-                    borderRadius: '12px',
-                    padding: '0.9rem',
-                    fontSize: '0.83rem',
-                  }}
-                >
-                  <div style={{ fontWeight: 600, color: 'var(--emerald)', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <UserCheck size={14} /> With {passport.holder?.name}’s Passport
-                  </div>
-                  Speaks directly in your tone, respects your active Masks (hiding private ones), skips banned clichés, and asks before guessing.
-                </div>
+                <span className="badge badge-emerald">
+                  <ShieldCheck size={12} /> {livePacket.blockedLabels.length} Hidden
+                </span>
               </div>
+
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
+                {SAMPLE_TASKS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setTestPrompt(t.prompt)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="text"
+                value={testPrompt}
+                onChange={(e) => setTestPrompt(e.target.value)}
+                style={{ marginBottom: '0.75rem' }}
+              />
+
+              {livePacket.blockedLabels.length > 0 && (
+                <div className="badge badge-rose" style={{ marginBottom: '0.65rem', borderRadius: '8px', padding: '0.4rem 0.65rem' }}>
+                  Blocked from this prompt: {livePacket.blockedLabels.join(', ')}
+                </div>
+              )}
+
+              <pre className="code-box" style={{ maxHeight: '210px' }}>
+                {livePacket.fullPayloadSent}
+              </pre>
             </div>
           </div>
         </div>
       </main>
 
       <footer className="footer">
-        AI Passport · Open `.passport` v1.0 Standard · Own your context everywhere.
+        AI Passport · Open `.passport` v1.0 · Your context stays yours.
       </footer>
     </div>
   );
